@@ -343,16 +343,23 @@ function main() {
                 moveToTopLeft(povLayer, cfg.pov.x, cfg.pov.y);
             }
 
-            // 6. Export every (Background x Key) directly to /output/
+            // 6. Export every (Background x Key) to /output/<outName>/<dungeon_abbr>/<key>.jpg
+            var specFolder = new Folder(outputRoot + "/" + spec.outName);
+            if (!specFolder.exists) specFolder.create();
+
             for (var bi = 0; bi < bgLayers.length; bi++) {
                 bgLayers[bi].layer.visible = true;
+
+                // Create subfolder for the dungeon abbreviation
+                var dungeonFolder = new Folder(specFolder + "/" + bgLayers[bi].abbr);
+                if (!dungeonFolder.exists) dungeonFolder.create();
 
                 for (var ki = 0; ki < keyLayers.length; ki++) {
                     keyLayers[ki].layer.visible = true;
 
-                    // Format: <class_spec[_style]>_<dungeon_abbr>_<key>.jpg
-                    var fileName = spec.outName + "_" + bgLayers[bi].abbr + "_" + keyLayers[ki].digits + ".jpg";
-                    var outFile = new File(outputRoot + "/" + fileName);
+                    // Save as <key>.jpg inside /output/<outName>/<dungeon_abbr>/
+                    var fileName = keyLayers[ki].digits + ".jpg";
+                    var outFile = new File(dungeonFolder + "/" + fileName);
                     doc.saveAs(outFile, jpgOpts, true, Extension.LOWERCASE);
                     totalExported++;
 
